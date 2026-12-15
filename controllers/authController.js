@@ -3,6 +3,13 @@ const jwt = require("jsonwebtoken");
 const JWT_SECRET = process.env.JWT_SECRET;
 const db = require("../config/db");
 
+const isProd = process.env.NODE_ENV === "production";
+
+const cookieBase = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "strict",
+};
 
 exports.testAuth = (req,res) => {
     res.send("Auth route working");
@@ -85,15 +92,11 @@ exports.loginUser = async (req,res) => {
                 return res.status(500).json({ message: "Error saving refresh token"});
             }
         res.cookie("accessToken",accessToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict",
+            ...cookieBase,
             maxAge: 15 * 60 * 1000
         });
         res.cookie("refreshToken",refreshToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict",
+            ...cookieBase,
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
         res.status(200).json({
@@ -247,15 +250,11 @@ exports.refreshTokenHandler = (req,res) => {
             })
             
             res.cookie("accessToken", newAccessToken, {
-                httpOnly: true,
-                secure: false,
-                sameSite: "strict",
+                ...cookieBase,
                 maxAge: 15 *60 * 1000
             });
             res.cookie("refreshToken", newRefreshToken,{
-                httpOnly: true,
-                secure: false,
-                sameSite: "strict",
+                ...cookieBase,
                 maxAge: 7 * 24 * 60 * 60 * 1000
             });
             res.json({
@@ -274,14 +273,10 @@ exports.logoutUser = (req,res) => {
             return res.status(500).json({success: false, message:"Error logging out"});
         }
         res.clearCookie("accessToken", {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict"
+            ...cookieBase
         });
         res.clearCookie("refreshToken", {
-            httpOnly: true,
-            secure: false,
-            sameSite: "strict"
+           ...cookieBase
         });
         
         res.json({
