@@ -4,11 +4,18 @@
 ![Node.js](https://img.shields.io/badge/Node.js-Express-green)
 ![MySQL](https://img.shields.io/badge/MySQL-Database-orange)
 ![JWT](https://img.shields.io/badge/Auth-JWT-red)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
 A modern full-stack authentication system built using **React**, **Node.js**, **Express.js**, and **MySQL**. This project demonstrates a secure authentication workflow using **JWT Access Tokens**, **Refresh Tokens**, and **HttpOnly Cookies**, along with a clean and responsive user interface built using **Tailwind CSS** and **shadcn/ui**.
 
 The application allows users to register, log in, manage their profile, change their password, and securely access protected routes while following modern authentication and security practices.
+
+## 🌐 Live Demo
+
+https://full-stack-authentication-system-gules.vercel.app
+
+> ⏳ The backend is hosted on a free tier and sleeps when idle, so the first request (register or login) can take up to a minute while the server wakes up. After that, it responds normally.
+
+**Deployed with:** Vercel (frontend) · Render (backend) · TiDB Cloud (MySQL-compatible database)
 
 ---
 
@@ -18,8 +25,8 @@ The application allows users to register, log in, manage their profile, change t
 
 - User Registration
 - User Login
-- JWT Access Token Authentication
-- Refresh Token Rotation
+- JWT Access Token Authentication (15 minutes)
+- Refresh Token Rotation (7 days), stored server-side so logout invalidates it
 - HttpOnly Cookie-based Authentication
 - Automatic Access Token Refresh using Axios Interceptors
 - Secure Logout
@@ -47,6 +54,7 @@ The application allows users to register, log in, manage their profile, change t
 - Password Hashing using bcrypt
 - JWT Authentication Middleware
 - Request Validation using express-validator
+- Environment-based CORS and cookie configuration for production
 - Modular Project Structure
 
 ---
@@ -66,11 +74,17 @@ The application allows users to register, log in, manage their profile, change t
 
 - Node.js
 - Express.js
-- MySQL
+- MySQL (mysql2)
 - JSON Web Token (JWT)
 - bcrypt
 - cookie-parser
 - express-validator
+
+## Deployment
+
+- Frontend: Vercel
+- Backend: Render
+- Database: TiDB Cloud Starter (MySQL-compatible)
 
 ---
 
@@ -97,6 +111,7 @@ Full-Stack-Authentication-System
 ├── routes
 ├── validators
 ├── assets
+├── schema.sql
 ├── server.js
 ├── package.json
 └── README.md
@@ -123,6 +138,20 @@ cd Full-Stack-Authentication-System
 
 ---
 
+# 🗄️ Database Setup
+
+Create a database and import the schema:
+
+```sql
+CREATE DATABASE auth_db;
+USE auth_db;
+SOURCE schema.sql;
+```
+
+You can also paste the contents of `schema.sql` into MySQL Workbench or any SQL editor.
+
+---
+
 # ⚙️ Backend Setup
 
 Install backend dependencies:
@@ -135,26 +164,25 @@ Create a `.env` file in the project root:
 
 ```env
 PORT=5000
+NODE_ENV=development
 
 DB_HOST=localhost
+DB_PORT=3306
 DB_USER=your_mysql_username
 DB_PASSWORD=your_mysql_password
-DB_NAME=your_database_name
+DB_NAME=auth_db
+DB_SSL=false
 
 JWT_SECRET=your_secret_key
 JWT_REFRESH_SECRET=your_refresh_secret
+
+FRONTEND_URL=http://localhost:5173
 ```
 
 Start the backend server:
 
 ```bash
 npm start
-```
-
-> If you don't have a `start` script in `package.json`, use:
-
-```bash
-node server.js
 ```
 
 ---
@@ -173,6 +201,12 @@ Install dependencies:
 npm install
 ```
 
+Create a `.env` file in the `frontend` folder:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
 Start the development server:
 
 ```bash
@@ -184,6 +218,15 @@ The frontend will run on:
 ```
 http://localhost:5173
 ```
+
+---
+
+# ☁️ Deployment Notes
+
+- **Database:** TiDB Cloud Starter. Set `DB_SSL=true` and `DB_PORT=4000`, because TiDB requires a TLS connection.
+- **Backend (Render):** set `NODE_ENV=production`, the database variables, both JWT secrets, and `FRONTEND_URL` to your Vercel URL.
+- **Frontend (Vercel):** set `VITE_API_URL` to your Render backend URL.
+- In production, cookies are sent with `Secure` and `SameSite=None` so they work across the Vercel and Render domains.
 
 ---
 
@@ -266,7 +309,7 @@ Through this project, I gained hands-on experience with:
 - shadcn/ui Components
 - Form Validation
 - MySQL Integration
-- Building a complete full-stack authentication workflow
+- Deploying a full-stack app across Vercel, Render and TiDB Cloud, including cross-domain cookie and CORS configuration
 
 ---
 

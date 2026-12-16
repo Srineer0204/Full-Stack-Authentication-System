@@ -23,7 +23,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const [slow, setSlow] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async () => {
@@ -75,6 +75,7 @@ export default function Register() {
       return;
     }
 
+    const slowTimer = setTimeout(() => setSlow(true), 3000);
     try {
       const response = await api.post("/auth/register", {
         name,
@@ -95,6 +96,7 @@ export default function Register() {
       setError(error.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
+      setSlow(false);
     }
   };
 
@@ -279,6 +281,13 @@ export default function Register() {
               <p className="text-md text-red-500 transition-colors">{error}</p>
             )}
             {success && <p className="text-md text-green-500">{success}</p>}
+
+            {loading && slow && (
+              <p className="text-sm text-amber-600">
+                Waking up the server. The first request can take up to a minute,
+                please wait...
+              </p>
+            )}
             <Button
               disabled={loading}
               onClick={handleRegister}

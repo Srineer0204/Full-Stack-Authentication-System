@@ -5,26 +5,26 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription
+  CardDescription,
 } from "@/components/ui/card";
-import { Link,useNavigate } from "react-router-dom";
-import { Mail,Lock } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Mail, Lock } from "lucide-react";
 import { useState } from "react";
-import {Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import api from "@/api/axios";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Login() {
-
   const { setUser } = useAuth();
 
-  const [showPassword,setShowPassword] = useState(false);
-  const [email,setEmail] = useState("");
-  const [password,setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const [error,setError] = useState("");
-  const [success,setSuccess] = useState("");
-  const [loading,setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   const navigate = useNavigate();
 
@@ -32,62 +32,65 @@ export default function Login() {
     setError("");
     setSuccess("");
     setLoading(true);
-  if (!email) {
-    setSuccess("");
-    setError("Email is required");
-    setLoading(false);
-    return;
-  }
+    if (!email) {
+      setSuccess("");
+      setError("Email is required");
+      setLoading(false);
+      return;
+    }
 
-  if (!password) {
-    setSuccess("");
-    setError("Password is required");
-    setLoading(false);
-    return;
-  }
+    if (!password) {
+      setSuccess("");
+      setError("Password is required");
+      setLoading(false);
+      return;
+    }
 
-  if (!email.includes("@")) {
-    setSuccess("");
-    setError("Please enter a valid email");
-    setLoading(false);
-    return;
-  }
-try {
-    const response = await api.post("/auth/login", {
+    if (!email.includes("@")) {
+      setSuccess("");
+      setError("Please enter a valid email");
+      setLoading(false);
+      return;
+    }
+    const slowTimer = setTimeout(() => setSlow(true), 3000);
+    try {
+      const response = await api.post("/auth/login", {
         email,
         password,
-    });
+      });
 
-    setSuccess(response.data.message);
-    setEmail("");
-    setPassword("");
-    setError("");
+      setSuccess(response.data.message);
+      setEmail("");
+      setPassword("");
+      setError("");
 
-    const profile = await api.get("/auth/profile");
-    setUser(profile.data.user);
+      const profile = await api.get("/auth/profile");
+      setUser(profile.data.user);
 
-    navigate("/dashboard");
-
-
-} catch (error) {
-    if (error.response) {
+      navigate("/dashboard");
+    } catch (error) {
+      if (error.response) {
         setError(error.response.data.message);
-    } else {
+      } else {
         setError("Something went wrong");
+      }
+    } finally {
+      setLoading(false);
+      setSlow(false);
     }
-} finally {
-    setLoading(false);
-}
-  }
+  };
 
-    return (
-    <div className="flex min-h-screen items-center justify-center
+  return (
+    <div
+      className="flex min-h-screen items-center justify-center
     bg-linear-to-br
 from-slate-900
 via-slate-800
 to-slate-700
- overflow-auto">
-      <Card className="
+ overflow-auto"
+    >
+      <Card
+        className="
       w-full 
       max-w-md
       mx-4
@@ -95,10 +98,13 @@ to-slate-700
       bg-white/95
       backdrop-blur-2xl
       shadow-2xl
-      ">
+      "
+      >
         <CardHeader>
           <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
-          <CardDescription className="text-slate-500">Sign in to continue to your account</CardDescription>
+          <CardDescription className="text-slate-500">
+            Sign in to continue to your account
+          </CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -106,103 +112,111 @@ to-slate-700
             <div>
               <label className="text-sm font-medium">Email</label>
               <div className="relative">
-              <Mail 
-              className="absolute
+                <Mail
+                  className="absolute
               left-3
               top-1/2
               -translate-y-1/2
               h-4
               w-4
               text-gray-700"
-              />
-              <Input 
-              type="email" 
-              placeholder="Enter your email" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="
+                />
+                <Input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="
               pl-10
               h-11
               focus-visible:ring-2
               focus-visible:ring-blue-500
               transition-all
-              " />
-            </div>
+              "
+                />
+              </div>
             </div>
 
             <div>
               <label className="text-sm font-medium">Password</label>
               <div className="relative">
-              <Lock 
-              className="absolute
+                <Lock
+                  className="absolute
               left-3
               top-1/2
               -translate-y-1/2
               h-4
               w-4
               text-gray-700"
-              />
-              <button 
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="
               absolute
               right-3
               top-1/2
               -translate-y-1/2
               cursor-pointer"
-              >{showPassword ? (
-                <EyeOff className="h-4 w-4 text-gray-700" />
-              ) : (
-                <Eye className="h-4 w-4 text-gray-700" />
-              )}</button>
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4 text-gray-700" />
+                  ) : (
+                    <Eye className="h-4 w-4 text-gray-700" />
+                  )}
+                </button>
 
-              <Input 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter password"
-              className="pl-10 
+                <Input
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter password"
+                  className="pl-10 
               pr-10
               h-11
               focus-visible:ring-2
             focus-visible:ring-blue-500
               transition-all
               "
-              />
+                />
+              </div>
             </div>
+            {error && <p className="text-red-500 text-sm">{error}</p>}
 
-            </div>
-            {error && (
-   <p className="text-red-500 text-sm">
-     {error}
-   </p>
-  )}
+            {success && <p className="text-green-500 text-sm">{success}</p>}
 
- {success && (
-   <p className="text-green-500 text-sm">
-     {success}
-   </p>
- )}
-            <Button 
-            disabled={loading}
-            onClick={handleLogin}
-            className="
+            {loading && slow && (
+              <p className="text-sm text-amber-600">
+                Waking up the server. The first request can take up to a minute, please wait...
+              </p>
+            )}
+            <Button
+              disabled={loading}
+              onClick={handleLogin}
+              className="
             w-full
             h-11
             font-semibold
             transition-all
-            hover:scale-[1.02]">{loading ? "Logging in..." : "Login"}</Button>
+            hover:scale-[1.02]"
+            >
+              {loading ? "Logging in..." : "Login"}
+            </Button>
 
-
-            <p className="text-center text-sm">Don't have an account?{" "}
-              <Link to="/register" className="
+            <p className="text-center text-sm">
+              Don't have an account?{" "}
+              <Link
+                to="/register"
+                className="
               font-medium 
               hover:text-blue-700
               text-blue-600
               hover:underline
               transition-colors
-              ">Register</Link>
+              "
+              >
+                Register
+              </Link>
             </p>
           </div>
         </CardContent>
